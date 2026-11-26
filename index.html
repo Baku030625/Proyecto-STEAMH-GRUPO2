@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto STEAM+H | Colegio Manuel Ezequiel Bruzual</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=MedievalSharp&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        medieval: {
+                            bg: '#0a0806',
+                            card: '#16120d',
+                            cardHover: '#221c14',
+                            gold: '#d4af37',
+                            goldLight: '#f3e5ab',
+                            goldDark: '#8a7122',
+                            parchment: '#e2d3b2',
+                            parchmentDark: '#282017',
+                            crimson: '#800000',
+                            crimsonLight: '#a81c1c',
+                            amber: '#b45309'
+                        }
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        gothic: ['MedievalSharp', 'cursive'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0806;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8a7122;
+            border-radius: 5px;
+            border: 2px solid #16120d;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+
+        .bg-parchment-pattern {
+            background-color: #0a0806;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.16) 0%, transparent 70%),
+                radial-gradient(circle at 100% 100%, rgba(128, 0, 0, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 0% 100%, rgba(180, 83, 9, 0.14) 0%, transparent 50%);
+        }
+
+        .medieval-border {
+            border: 2px solid #d4af37;
+            box-shadow: inset 0 0 15px rgba(212, 175, 55, 0.15), 0 10px 30px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        .medieval-border::before {
+            content: '✦';
+            position: absolute;
+            top: -12px;
+            left: -12px;
+            color: #d4af37;
+            font-size: 16px;
+            background: #16120d;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #d4af37;
+            border-radius: 50%;
+        }
+
+        .medieval-border::after {
+            content: '✦';
+            position: absolute;
+            bottom: -12px;
+            right: -12px;
+            color: #d4af37;
+            font-size: 16px;
+            background: #16120d;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #d4af37;
+            border-radius: 50%;
+        }
+
+        .steam-btn {
+            background-color: #16120d;
+            border: 1px solid rgba(212, 175, 55, 0.42);
+            transition: all 0.25s ease;
+        }
+
+        .steam-btn:hover {
+            border-color: #f3e5ab;
+            background-color: #221c14;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(212, 175, 55, 0.18);
+        }
+
+        #drive-player {
+            display: block;
+            margin: 0 auto;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        #dust-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="bg-medieval-bg text-medieval-parchment font-sans min-h-screen relative overflow-x-hidden bg-parchment-pattern flex flex-col justify-between">
+
+    <!-- Fondo de partículas doradas -->
+    <canvas id="dust-canvas"></canvas>
+
+    <!-- Botón flotante de Audio FX -->
+    <div class="fixed top-4 right-4 z-50">
+        <button id="btn-sound-toggle" class="bg-medieval-card hover:bg-medieval-parchmentDark border border-medieval-gold/60 text-medieval-gold p-3 rounded-full shadow-lg transition-all transform hover:scale-110 flex items-center justify-center space-x-2 px-4 cursor-pointer" title="Activar o desactivar sonidos">
+            <i class="fa-solid fa-volume-high text-lg" id="sound-icon"></i>
+            <span class="font-cinzel text-xs font-bold hidden sm:inline" id="sound-text">Audio FX Activo</span>
+        </button>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-8 py-10 space-y-10">
+
+        <!-- Cabecera del Proyecto -->
+        <header class="text-center space-y-2">
+            <p class="font-cinzel text-xs sm:text-sm tracking-[0.25em] text-medieval-gold uppercase">
+                Enfoque Académico Interdisciplinario
+            </p>
+            <h1 class="font-gothic text-4xl sm:text-6xl text-medieval-gold tracking-wide drop-shadow-[0_4px_20px_rgba(212,175,55,0.45)]">
+                PROYECTO STEAM+H
+            </h1>
+            <div class="w-56 h-0.5 bg-gradient-to-r from-transparent via-medieval-gold to-transparent mx-auto pt-1"></div>
+        </header>
+
+        <!-- ========================================== -->
+        <!-- VISTA PRINCIPAL: BOTONERA + DESCRIPCIÓN    -->
+        <!-- ========================================== -->
+        <section id="home-view" class="space-y-10">
+
+            <!-- Botonera STEAM+H -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                <button onclick="openModule('S')" class="steam-btn rounded-2xl p-5 text-center cursor-pointer group flex flex-col items-center justify-center space-y-1">
+                    <span class="font-gothic text-4xl text-medieval-gold group-hover:text-medieval-goldLight transition-colors">S</span>
+                    <span class="font-cinzel text-xs font-bold tracking-wider text-medieval-parchment uppercase">Science</span>
+                    <span class="text-[11px] text-medieval-parchment/60">Ciencia</span>
+                </button>
+
+                <button onclick="openModule('T')" class="steam-btn rounded-2xl p-5 text-center cursor-pointer group flex flex-col items-center justify-center space-y-1">
+                    <span class="font-gothic text-4xl text-medieval-gold group-hover:text-medieval-goldLight transition-colors">T</span>
+                    <span class="font-cinzel text-xs font-bold tracking-wider text-medieval-parchment uppercase">Technology</span>
+                    <span class="text-[11px] text-medieval-parchment/60">Tecnología</span>
+                </button>
+
+                <button onclick="openModule('E')" class="steam-btn rounded-2xl p-5 text-center cursor-pointer group flex flex-col items-center justify-center space-y-1">
+                    <span class="font-gothic text-4xl text-medieval-gold group-hover:text-medieval-goldLight transition-colors">E</span>
+                    <span class="font-cinzel text-xs font-bold tracking-wider text-medieval-parchment uppercase">Engineering</span>
+                    <span class="text-[11px] text-medieval-parchment/60">Ingeniería</span>
+                </button>
+
+                <button onclick="openModule('A')" class="steam-btn rounded-2xl p-5 text-center cursor-pointer group flex flex-col items-center justify-center space-y-1">
+                    <span class="font-gothic text-4xl text-medieval-gold group-hover:text-medieval-goldLight transition-colors">A</span>
+                    <span class="font-cinzel text-xs font-bold tracking-wider text-medieval-parchment uppercase">Art</span>
+                    <span class="text-[11px] text-medieval-parchment/60">Arte</span>
+                </button>
+
+                <button onclick="openModule('M')" class="steam-btn rounded-2xl p-5 text-center cursor-pointer group flex flex-col items-center justify-center space-y-1">
+                    <span class="font-gothic text-4xl text-medieval-gold group-hover:text-medieval-goldLight transition-colors">M</span>
+                    <span class="font-cinzel text-xs font-bold tracking-wider text-medieval-parchment uppercase">Math</span>
+                    <span class="text-[11px] text-medieval-parchment/60">Matemática</span>
+                </button>
+
+                <button onclick="openModule('H')" class="steam-btn rounded-2xl p-5 text-center cursor-pointer group flex flex-col items-center justify-center space-y-1">
+                    <span class="font-gothic text-4xl text-medieval-gold group-hover:text-medieval-goldLight transition-colors">H</span>
+                    <span class="font-cinzel text-xs font-bold tracking-wider text-medieval-parchment uppercase">Humanities</span>
+                    <span class="text-[11px] text-medieval-parchment/60">Humanidades</span>
+                </button>
+            </div>
+
+            <!-- Bloque Institucional Debajo de la Botonera -->
+            <article class="bg-medieval-card medieval-border rounded-2xl p-6 sm:p-10 space-y-6">
+                <h2 class="font-gothic text-2xl sm:text-4xl text-medieval-gold text-center tracking-wide">
+                    Complejo Educativo Colegio Manuel Ezequiel Bruzual
+                </h2>
+
+                <div class="w-40 h-0.5 bg-gradient-to-r from-transparent via-medieval-gold to-transparent mx-auto"></div>
+
+                <div class="grid md:grid-cols-5 gap-8 items-center">
+                    <div class="md:col-span-3 space-y-4 text-sm sm:text-base text-medieval-parchment/90 leading-relaxed">
+                        <p>
+                            El enfoque <strong class="text-medieval-gold font-semibold">STEAM+H</strong> reúne Ciencia, Tecnología, Ingeniería, Arte, Matemática y Humanidades dentro de nuestra formación académica, impulsando la creatividad, el análisis crítico y el trabajo en equipo.
+                        </p>
+                        <p>
+                            Cada módulo presenta contenidos y producciones audiovisuales centradas en la identidad, la producción, el entorno natural y el patrimonio cultural del <strong class="text-medieval-goldLight font-semibold">estado Yaracuy</strong>.
+                        </p>
+                        <p class="font-cinzel text-xs text-medieval-gold/80 pt-3 border-t border-medieval-gold/25 tracking-wider uppercase">
+                            Elige una letra en la botonera superior para abrir su sección.
+                        </p>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <div class="overflow-hidden rounded-xl border border-medieval-gold/60 bg-medieval-parchmentDark shadow-lg">
+                            <img
+                                src="https://lh3.googleusercontent.com/d/1eDi7tsB5ZsekyNPGLjH5r61PfS19cVk0"
+                                onerror="this.onerror=null; this.src='https://drive.google.com/uc?export=view&id=1eDi7tsB5ZsekyNPGLjH5r61PfS19cVk0';"
+                                alt="Bandera del Estado Yaracuy"
+                                class="w-full h-56 object-cover"
+                            />
+                        </div>
+                        <p class="text-center font-cinzel text-xs text-medieval-gold/75 mt-2 tracking-wider">
+                            Estado Yaracuy • Venezuela
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VISTA INDIVIDUAL DEL MÓDULO (VIDEO 3 SEG)  -->
+        <!-- ========================================== -->
+        <section id="module-view" class="hidden space-y-6">
+
+            <div class="flex flex-col sm:flex-row items-center justify-between border-b border-medieval-gold/30 pb-4 gap-3">
+                <button
+                    onclick="closeModule()"
+                    class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-medieval-card border border-medieval-gold/60 text-medieval-gold hover:bg-medieval-gold hover:text-black font-cinzel text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center space-x-2"
+                >
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>VOLVER A LA BOTONERA</span>
+                </button>
+
+                <span class="font-cinzel text-xs uppercase tracking-[0.22em] text-medieval-gold/80">
+                    Colegio Manuel Ezequiel Bruzual
+                </span>
+            </div>
+
+            <div class="bg-medieval-card medieval-border rounded-2xl p-4 sm:p-8 space-y-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-medieval-parchmentDark border border-medieval-gold flex items-center justify-center shrink-0">
+                        <span id="module-letter" class="font-gothic text-3xl text-medieval-gold">T</span>
+                    </div>
+                    <div>
+                        <h2 id="module-title" class="font-gothic text-2xl sm:text-3xl text-medieval-gold">Technology — Tecnología</h2>
+                        <p id="module-subtitle" class="font-cinzel text-xs sm:text-sm text-medieval-goldLight/80"></p>
+                    </div>
+                </div>
+
+                <p id="module-description" class="text-sm sm:text-base text-medieval-parchment/90 leading-relaxed"></p>
+
+                <!-- Contenedor Centrado y Adaptable al Formato del Video (Móvil / Tablet / PC) -->
+                <div class="w-full flex items-center justify-center px-1 sm:px-4">
+                    <div id="video-frame-box" class="relative mx-auto w-full aspect-video rounded-xl overflow-hidden bg-medieval-bg border border-medieval-gold/60 flex items-center justify-center transition-all duration-300">
+
+                        <!-- Cuenta regresiva de 3 segundos -->
+                        <div id="countdown-overlay" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-medieval-bg/95 text-center p-6">
+                            <p class="font-cinzel text-xs uppercase tracking-[0.25em] text-medieval-gold mb-2">
+                                Reproducción automática en
+                            </p>
+                            <div id="countdown-number" class="font-gothic text-6xl sm:text-7xl text-medieval-goldLight drop-shadow-[0_0_18px_rgba(212,175,55,0.6)]">
+                                3
+                            </div>
+                            <p class="text-xs text-medieval-parchment/70 mt-3">
+                                Preparando video del módulo...
+                            </p>
+                        </div>
+
+                        <!-- Aviso si aún no hay video asignado -->
+                        <div id="empty-video-msg" class="hidden text-center p-6 space-y-2">
+                            <i class="fa-solid fa-film text-3xl text-medieval-gold/70 mb-1"></i>
+                            <p class="font-cinzel text-sm font-bold text-medieval-gold">Video pendiente por asignar</p>
+                            <p class="text-xs text-medieval-parchment/70">Envíame el video de esta letra para cargarlo en Drive y enlazarlo aquí.</p>
+                        </div>
+
+                        <!-- Reproductor Google Drive -->
+                        <iframe
+                            id="drive-player"
+                            src="about:blank"
+                            class="w-full h-full hidden mx-auto"
+                            allow="autoplay; fullscreen"
+                            allowfullscreen
+                        ></iframe>
+                    </div>
+                </div>
+
+                <div id="backup-link-box" class="hidden text-center sm:text-right">
+                    <a
+                        id="drive-backup-link"
+                        href="#"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-cinzel text-xs text-medieval-gold hover:text-medieval-goldLight underline tracking-wider"
+                    >
+                        Abrir video en Google Drive
+                    </a>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- Pie de Página -->
+    <footer class="relative z-10 text-center py-6 border-t border-medieval-gold/20 font-cinzel text-xs text-medieval-gold/60">
+        Colegio Manuel Ezequiel Bruzual • Proyecto STEAM+H
+    </footer>
+
+    <script>
+        // =========================================================================
+        // APARTADO DE VIDEOS POR MÓDULO (orientation: 'portrait' | 'landscape')
+        // Coloca aquí los enlaces de cada VIDEO cuando quieras editarlos manualmente:
+        // - driveSrc: enlace de vista previa (".../preview")
+        // - driveUrl: enlace normal de apertura (".../view?usp=drivesdk")
+        // =========================================================================
+        const modulesData = {
+            // --- VIDEO S (SCIENCE / CIENCIA) ---
+            S: {
+                letter: "S",
+                title: "Science — Ciencia",
+                subtitle: "Ecosistemas, suelos y recursos naturales de Yaracuy",
+                description: "Estudio científico de la biodiversidad, el agua, los suelos fértiles y los procesos ecológicos del estado Yaracuy.",
+                orientation: "landscape",
+                driveSrc: "", // VIDEO S - PREVIEW
+                driveUrl: ""  // VIDEO S - ENLACE
+            },
+
+            // --- VIDEO T (TECHNOLOGY / TECNOLOGÍA) ---
+            T: {
+                letter: "T",
+                title: "Technology — Tecnología",
+                subtitle: "Herramientas digitales y comunicación visual",
+                description: "Aplicación de recursos tecnológicos, diseño web y medios audiovisuales para presentar el proyecto.",
+                orientation: "portrait",
+                driveSrc: "https://drive.google.com/file/d/1klltbF13HK-N3uZQIRowvJTfND205hg_/preview", // VIDEO T - PREVIEW
+                driveUrl: "https://drive.google.com/file/d/1klltbF13HK-N3uZQIRowvJTfND205hg_/view?usp=drivesdk"  // VIDEO T - ENLACE
+            },
+
+            // --- VIDEO E (ENGINEERING / INGENIERÍA) ---
+            E: {
+                letter: "E",
+                title: "Engineering — Ingeniería",
+                subtitle: "Procesos productivos, estructuras y soluciones técnicas",
+                description: "Análisis de sistemas de producción, infraestructura y organización técnica aplicada al entorno regional.",
+                orientation: "landscape",
+                driveSrc: "", // VIDEO E - PREVIEW
+                driveUrl: ""  // VIDEO E - ENLACE
+            },
+
+            // --- VIDEO A (ART / ARTE) ---
+            A: {
+                letter: "A",
+                title: "Art — Arte",
+                subtitle: "Expresión estética, tradiciones y composición visual",
+                description: "Exploración artística, identidad visual y manifestaciones culturales vinculadas a la región yaracuyana.",
+                orientation: "portrait",
+                driveSrc: "https://drive.google.com/file/d/120vwvCq6CrmrvQoGVm2pMYCkvfxgQOR9/preview", // VIDEO A - PREVIEW
+                driveUrl: "https://drive.google.com/file/d/120vwvCq6CrmrvQoGVm2pMYCkvfxgQOR9/view?usp=drivesdk"  // VIDEO A - ENLACE
+            },
+
+            // --- VIDEO M (MATH / MATEMÁTICA) ---
+            M: {
+                letter: "M",
+                title: "Math — Matemática",
+                subtitle: "Estadística, presupuestos y rendimientos productivos",
+                description: "Aplicación del cálculo matemático, proporciones, porcentajes de ganancia, estadística y administración de presupuestos para medir el rendimiento agrícola y comercial en Yaracuy.",
+                orientation: "portrait",
+                driveSrc: "https://drive.google.com/file/d/1CbNz01X-R5yRU4GLlByJeaYigWoY-qCD/preview", // VIDEO M - PREVIEW
+                driveUrl: "https://drive.google.com/file/d/1CbNz01X-R5yRU4GLlByJeaYigWoY-qCD/view?usp=drivesdk"  // VIDEO M - ENLACE
+            },
+
+            // --- VIDEO H (HUMANITIES / HUMANIDADES) ---
+            H: {
+                letter: "H",
+                title: "Humanities — Humanidades",
+                subtitle: "Historia, territorio y memoria social",
+                description: "Recorrido histórico, geográfico y cultural sobre el origen, desarrollo y vida comunitaria del estado Yaracuy.",
+                orientation: "landscape",
+                driveSrc: "", // VIDEO H - PREVIEW
+                driveUrl: ""  // VIDEO H - ENLACE
+            }
+        };
+
+        let soundEnabled = true;
+        let countdownTimer = null;
+
+        const btnSoundToggle = document.getElementById('btn-sound-toggle');
+        const soundIcon = document.getElementById('sound-icon');
+        const soundText = document.getElementById('sound-text');
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -12;
+
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C4", "16n");
+                } else if (type === 'enter') {
+                    synth.triggerAttackRelease(["C4", "G4", "C5"], "8n");
+                } else if (type === 'back') {
+                    synth.triggerAttackRelease("G3", "16n");
+                }
+            } catch (e) {}
+        }
+
+        btnSoundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                soundIcon.className = "fa-solid fa-volume-high text-lg";
+                soundText.textContent = "Audio FX Activo";
+                playSound('click');
+            } else {
+                soundIcon.className = "fa-solid fa-volume-xmark text-lg text-red-400";
+                soundText.textContent = "Audio Silenciado";
+            }
+        });
+
+        function applyVideoFormat(orientation) {
+            const box = document.getElementById('video-frame-box');
+            box.classList.remove(
+                'w-full',
+                'max-w-[270px]',
+                'sm:max-w-[340px]',
+                'md:max-w-[380px]',
+                'aspect-[9/16]',
+                'aspect-video'
+            );
+
+            if (orientation === 'portrait') {
+                box.classList.add('w-full', 'max-w-[270px]', 'sm:max-w-[340px]', 'md:max-w-[380px]', 'aspect-[9/16]');
+            } else {
+                box.classList.add('w-full', 'aspect-video');
+            }
+        }
+
+        function openModule(key) {
+            const data = modulesData[key];
+            if (!data) return;
+
+            playSound('enter');
+            clearInterval(countdownTimer);
+
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('module-view').classList.remove('hidden');
+
+            document.getElementById('module-letter').textContent = data.letter;
+            document.getElementById('module-title').textContent = data.title;
+            document.getElementById('module-subtitle').textContent = data.subtitle;
+            document.getElementById('module-description').textContent = data.description;
+
+            applyVideoFormat(data.orientation || 'landscape');
+
+            const overlay = document.getElementById('countdown-overlay');
+            const countNum = document.getElementById('countdown-number');
+            const emptyMsg = document.getElementById('empty-video-msg');
+            const player = document.getElementById('drive-player');
+            const backupBox = document.getElementById('backup-link-box');
+            const backupLink = document.getElementById('drive-backup-link');
+
+            player.src = 'about:blank';
+            player.classList.add('hidden');
+            emptyMsg.classList.add('hidden');
+            backupBox.classList.add('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (!data.driveSrc) {
+                overlay.classList.add('hidden');
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+
+            backupLink.href = data.driveUrl;
+            backupBox.classList.remove('hidden');
+
+            let seconds = 3;
+            countNum.textContent = seconds;
+            overlay.classList.remove('hidden');
+
+            countdownTimer = setInterval(() => {
+                seconds -= 1;
+                if (seconds > 0) {
+                    countNum.textContent = seconds;
+                    playSound('click');
+                } else {
+                    clearInterval(countdownTimer);
+                    overlay.classList.add('hidden');
+                    player.classList.remove('hidden');
+                    player.src = data.driveSrc;
+                }
+            }, 1000);
+        }
+
+        function closeModule() {
+            playSound('back');
+            clearInterval(countdownTimer);
+
+            const player = document.getElementById('drive-player');
+            player.src = 'about:blank';
+            player.classList.add('hidden');
+
+            document.getElementById('module-view').classList.add('hidden');
+            document.getElementById('home-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Partículas doradas de fondo
+        const canvas = document.getElementById('dust-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class DustParticle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.speedY = -Math.random() * 0.4 - 0.1;
+                this.alpha = Math.random() * 0.6 + 0.1;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.y < 0 || this.x < 0 || this.x > canvas.width) {
+                    this.reset();
+                    this.y = canvas.height;
+                }
+            }
+            draw() {
+                ctx.fillStyle = `rgba(212, 175, 55, ${this.alpha})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 40; i++) {
+            particles.push(new DustParticle());
+        }
+
+        function animateDust() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateDust);
+        }
+        animateDust();
+    </script>
+</body>
+</html>
